@@ -120,6 +120,6 @@ job 日志需认证且要跟 302：`curl -u hshjxlb:$TOK -L <logs_url>`
 | 审计日志空 | 确认开关为 `Y`；看服务日志 info 级 `audit_log:` 行定位路径/权限 |
 | Ubuntu 连接弹「已就绪」通知 | v13 已修；若再现检查是否有人绕过 `_cmShouldAutoShow` 直接 show+focus |
 | Windows 日志粘成一行 | 写入端必须 CRLF（audit_log.rs 已处理） |
-| 推 tag 后 CI 不启动、dispatch 报 422 `Actions has been disabled for this repository` | 仓库长期无运行被 GitHub 自动禁用 Actions：网页端 `Settings → Actions → General` 重新启用，并确认 `Flutter Tag Build` 工作流为 active（单个 workflow 可用 `PUT .../actions/workflows/flutter-tag.yml/enable`）；启用后重推 tag 或 `POST .../dispatches` |
+| 推 tag 后 CI 不启动、dispatch 报 422 `Actions has been disabled for this repository` | 这是 **fork 仓库的工作流被 GitHub 自动禁用**（提示 `Workflows on this fork have been disabled`），单靠 API 启用 `actions/permissions` 与 workflow 均无效。网页端打开 `https://github.com/hshjxlb/rustdesk/actions`，点绿色按钮 **`I understand my workflows, go ahead and re-enable them`**；再确认 `Settings → Actions → General` 选中 `Allow all actions and reusable workflows` 并点 `Save`（顶部出现 `Actions Enabled` / `Actions policy updated.`）。之后 `POST .../actions/workflows/flutter-tag.yml/dispatches` 返回 204 即触发成功 |
 | 连不上 GitHub / 502 | `github.com:443` git HTTPS 走 SSH-443（见第 0 节）；api/codeload 走 7881 或直连 |
 | job 日志 403 | 带 `-u user:token` 且 `curl -L` 跟随 302 |
