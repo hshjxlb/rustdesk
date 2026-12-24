@@ -121,5 +121,7 @@ job 日志需认证且要跟 302：`curl -u hshjxlb:$TOK -L <logs_url>`
 | Ubuntu 连接弹「已就绪」通知 | v13 已修；若再现检查是否有人绕过 `_cmShouldAutoShow` 直接 show+focus |
 | Windows 日志粘成一行 | 写入端必须 CRLF（audit_log.rs 已处理） |
 | 推 tag 后 CI 不启动、dispatch 报 422 `Actions has been disabled for this repository` | 这是 **fork 仓库的工作流被 GitHub 自动禁用**（提示 `Workflows on this fork have been disabled`），单靠 API 启用 `actions/permissions` 与 workflow 均无效。网页端打开 `https://github.com/hshjxlb/rustdesk/actions`，点绿色按钮 **`I understand my workflows, go ahead and re-enable them`**；再确认 `Settings → Actions → General` 选中 `Allow all actions and reusable workflows` 并点 `Save`（顶部出现 `Actions Enabled` / `Actions policy updated.`）。之后 `POST .../actions/workflows/flutter-tag.yml/dispatches` 返回 204 即触发成功 |
+| Windows job 报 `unzip: command not found`（flutter-action setup.sh 或 sciter 的 `usbmmidd_v2.zip`） | GitHub Windows runner 的 Git Bash 不再自带 unzip；已在本 fork 的 `.github/workflows/flutter-build.yml` 两个 Windows job 开头加 `choco install unzip -y --no-progress`（merge 上游时务必保留） |
+| armv7 sciter 报 `InvalidBaseImagePlatform` / `exec /bin/sh: exec format error` | `run-on-arch.sh` 的 `docker build` 未传 `--platform`，在 `ubuntu-22.04-arm` 上默认 arm64 与 arm/v7 基础镜像冲突；已在本 fork 的 armv7 容器步骤前加 `DOCKER_DEFAULT_PLATFORM=linux/arm/v7`（merge 上游时务必保留） |
 | 连不上 GitHub / 502 | `github.com:443` git HTTPS 走 SSH-443（见第 0 节）；api/codeload 走 7881 或直连 |
 | job 日志 403 | 带 `-u user:token` 且 `curl -L` 跟随 302 |
