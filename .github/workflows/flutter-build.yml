@@ -211,6 +211,12 @@ jobs:
               build-args: "",
             }
     steps:
+      # Newer Windows runner Git Bash images no longer ship `unzip`, which
+      # subosito/flutter-action's setup.sh and custom Flutter engine steps need.
+      - name: Ensure unzip is available in Git Bash
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -651,6 +657,11 @@ jobs:
             }
           # - { target: aarch64-pc-windows-msvc, os: windows-2022 }
     steps:
+      # The sciter build script calls `unzip` from Git Bash for usbmmidd_v2.zip.
+      - name: Ensure unzip is available in Git Bash
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -2874,6 +2885,14 @@ jobs:
         run: |
           RUST_TOOLCHAIN_VERSION=$(cargo --version | awk '{print $2}')
           echo "RUST_TOOLCHAIN_VERSION=$RUST_TOOLCHAIN_VERSION" >> $GITHUB_ENV
+
+      # run-on-arch.sh calls plain `docker build` without --platform; on the
+      # arm64 runner Docker defaults to linux/arm64 while the armv7 base image
+      # is linux/arm/v7, causing `exec /bin/sh: exec format error`. Pin the
+      # Docker CLI default platform for this armv7 matrix entry only.
+      - name: Pin Docker platform for armv7
+        if: ${{ matrix.job.arch == 'armv7' }}
+        run: echo "DOCKER_DEFAULT_PLATFORM=linux/arm/v7" >> "$GITHUB_ENV"
 
       - uses: rustdesk-org/run-on-arch-action@d3fcfbb632b84cf7f6bc772bfaaa2c2f4f8789a8 # no release tag; commit 2026-05-26
         name: Build rustdesk sciter binary for ${{ matrix.job.arch }}
