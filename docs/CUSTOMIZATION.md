@@ -1,7 +1,7 @@
 # RustDesk 定制版功能总结
 
-> 仓库：`github.com/hshjxlb/rustdesk`（fork 自 rustdesk/rustdesk，基线 **1.5.0**）
-> 最终版本：**1.5.0-13**（tag `1.5.0-13`，源码 commit `aec1350b3` + 本文档提交）
+> 仓库：`github.com/hshjxlb/rustdesk`（fork 自 rustdesk/rustdesk，上游基线 **1.5.5**）
+> 最终版本：**1.5.5-1**（tag `1.5.5-1`，基于上游 1.5.5 + 全部定制功能）
 > 读者：接手维护的人 / WorkBuddy 新会话。升级操作见 [UPGRADE.md](./UPGRADE.md)。
 
 ## 1. 功能版本时间线
@@ -11,7 +11,8 @@
 | v7 | 本地审计日志落地：`allow-audit-log` 开关 + `audit-log-path` 路径（机器级 Config，UI 与系统服务双进程一致）；开关打开即预创建文件 |
 | v9 | 审计行 `user=` 记录**控制端名称**（LoginRequest.my_name），CONNECT_IN / DISCONNECT_IN 成对出现 |
 | v12 | Win11 IoT LTSC / Windows Server 通知兼容（Toast 不可靠时自动改气泡）；审计诊断日志 |
-| v13（最终） | 移除登录闸门（所有入站会话均记录）；路径 `~` 展开；服务端兜底建文件；诊断日志升为 info；Linux CM 窗口对已授权连接隐藏（消除 GNOME「已就绪」通知）；设置界面显示默认日志路径 |
+| v13 | 移除登录闸门（所有入站会话均记录）；路径 `~` 展开；服务端兜底建文件；诊断日志升为 info；Linux CM 窗口对已授权连接隐藏（消除 GNOME「已就绪」通知）；设置界面显示默认日志路径 |
+| 1.5.5-1（最终） | 合并上游 1.5.0 → 1.5.5（含 1.5.1/1.5.3/1.5.4/1.5.5 全部新功能与修复，子模块 `hbb_common` 同步至 `4aa4ed2`），全部定制保留；`Data::Options` 审计钩子适配上游受信任设备配置管线 |
 
 ## 2. 功能详解
 
@@ -80,6 +81,6 @@
 
 ## 7. 发布规则
 
-- tag 形如 `1.5.0-13`（`v` 前缀亦可）推送即触发 **Flutter Tag Build**（`.github/workflows/flutter-tag.yml`），约 80 分钟出 28 个资产并挂到同名 Release
-- 仓库现有 tag：`1.5.0-13`（最终版）、`fdroid-version`（CI 附属，**勿删**）
-- 已删除的历史 tag/Release：1.5.0-8、1.5.0-10、1.5.0-11、1.5.0-12
+- tag 形如 `1.5.5-1`（`v` 前缀亦可）推送即触发 **Flutter Tag Build**（`.github/workflows/flutter-tag.yml`），约 80 分钟出 28 个资产并挂到同名 Release
+- 仓库现有 tag：`1.5.5-1`（最终版）、`fdroid-version`（CI 附属，**勿删**）
+- 已删除的历史 tag/Release：1.5.0-8、1.5.0-10、1.5.0-11、1.5.0-12、1.5.0-13

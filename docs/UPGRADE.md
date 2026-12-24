@@ -1,7 +1,7 @@
 # 官方新版升级指南
 
 > 目标：官方 rustdesk/rustdesk 发布新版本（如 1.5.1 / 1.6.0）后，把定制功能带到新版并出包。
-> 全程约 2–3 小时（其中 CI 编译约 80 分钟）。当前基线：**1.5.0-13**。
+> 全程约 2–3 小时（其中 CI 编译约 80 分钟）。当前基线：**1.5.5-1**（上游 **1.5.5**）。
 > 定制内容与关键文件先读 [CUSTOMIZATION.md](./CUSTOMIZATION.md)。
 
 ## 0. 环境与前置
@@ -13,8 +13,17 @@
   ```bash
   printf "protocol=https\nhost=github.com\n\n" | git-credential-manager.exe get
   ```
-- 访问 GitHub 需要代理时：`export https_proxy=http://127.0.0.1:5132 http_proxy=http://127.0.0.1:5132`
-  （502 多为瞬时故障，重试即可）
+- 网络通路（2026-12 实测）：`api.github.com` / `codeload.github.com` 走 `http://127.0.0.1:7881` 或直连可达；
+  **`github.com:443` 的 git HTTPS 智能协议可能被代理 502**，此时改用 SSH over 443（已配好密钥）：
+
+  ```bash
+  git remote set-url origin ssh://git@ssh.github.com:443/hshjxlb/rustdesk.git
+  git remote set-url upstream ssh://git@ssh.github.com:443/rustdesk/rustdesk.git
+  export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no"
+  ```
+
+  `git fetch upstream --tags` 若报子模块 `not our ref`，主仓库标签仍已抓全；合并后执行
+  `git -C libs/hbb_common checkout <gitlink>` 同步子模块即可。
 
 ## 1. 准备
 
